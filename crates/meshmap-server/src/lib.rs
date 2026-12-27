@@ -63,6 +63,7 @@ async fn response_headers(req: Request<axum::body::Body>, next: Next) -> Respons
     h.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
     h.insert(header::REFERRER_POLICY, HeaderValue::from_static("strict-origin-when-cross-origin"));
     h.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    h.insert(header::CONTENT_SECURITY_POLICY, HeaderValue::from_static("frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"));
     if path.starts_with("/api/") {
         // API answers are never cached, except content-addressed result images which set their own header
         if !h.contains_key(header::CACHE_CONTROL) {

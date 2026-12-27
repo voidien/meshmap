@@ -14,11 +14,15 @@ services:
     volumes:
       - ./data:/app/data               # accounts, passkeys and projects (meshmap.db): back this folder up
     read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]   # entrypoint: own the data folder, then drop to the meshmap user
+    security_opt: ["no-new-privileges:true"]
     tmpfs:
       - /tmp
     deploy:
       resources:
         limits:
+          pids: 200
           memory: 1G           # coverage jobs hold terrain tiles and result rasters in memory
 
   # Builds terrain packs into ./data/packs:  docker compose --profile etl run --rm etl build --id nashville --bbox=... (see tools/etl/README.md)
@@ -29,3 +33,9 @@ services:
     volumes:
       - ./data:/app/data
     working_dir: /app
+
+# A fixed bridge name, so the host firewall can keep public apps (br-pub-*) off private networks.
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.name: br-pub-mesh
